@@ -1,0 +1,35 @@
+{
+  "url_model": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "confusion_matrix": [
+      [
+        1000,
+        0
+      ],
+      [
+        0,
+        1000
+      ]
+    ]
+  },
+  "sms_model": {
+    "accuracy": 0.987,
+    "precision": 0.9764,
+    "recall": 0.9857,
+    "f1": 0.981,
+    "confusion_matrix": [
+      [
+        800,
+        10
+      ],
+      [
+        6,
+        414
+      ]
+    ]
+  },
+  "note": "Trained on SYNTHETIC pattern-based data. Metrics are optimistic and NOT a measure of real-world accuracy."
+}

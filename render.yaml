@@ -1,0 +1,24 @@
+# Render Blueprint: backend web service. Frontend deploys to Vercel; DB on Neon/Supabase.
+services:
+  - type: web
+    name: scamshield-api
+    runtime: python
+    rootDir: .
+    buildCommand: pip install -r backend/requirements.txt && python ml/train.py
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # paste your Neon/Supabase connection string
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false          # e.g. https://your-app.vercel.app
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
+      - key: PYTHON_VERSION
+        value: "3.12.3"
