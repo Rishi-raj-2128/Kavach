@@ -8,16 +8,16 @@ import Admin from "./components/Admin.jsx";
 import Analytics from "./components/Analytics.jsx";
 import AuthPage from "./components/AuthPage.jsx";
 
-const link = ({ isActive }) => `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm ${isActive ? "bg-indigo-100 text-indigo-700 font-medium" : "text-slate-600 hover:bg-slate-100"}`;
+const link = ({ isActive }) => `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm transition ${isActive ? "bg-indigo-100 text-indigo-700 font-semibold" : "text-slate-600 hover:bg-slate-100"}`;
 
 export default function App() {
   const { user, ready, logout } = useAuth();
   if (!ready) return null;
   return (
     <div className="min-h-screen">
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <header className="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 font-bold text-lg text-indigo-700 mr-4"><ShieldCheck /> ScamShield</div>
+          <div className="flex items-center gap-2 font-extrabold text-lg mr-4"><span className="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><ShieldCheck size={18} /></span><span className="bg-gradient-to-r from-indigo-700 to-violet-600 bg-clip-text text-transparent">ScamShield</span></div>
           <nav className="flex flex-wrap gap-1 flex-1">
             <NavLink to="/" end className={link}><ShieldCheck size={16} />Scan</NavLink>
             <NavLink to="/community" className={link}><Users size={16} />Community</NavLink>
