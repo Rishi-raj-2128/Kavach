@@ -3,12 +3,17 @@ import jsQR from "jsqr";
 import { Upload } from "lucide-react";
 
 // Decode entirely in the browser: the image never leaves the device; only the decoded text is sent for analysis.
-function tryDecode(img, size, mode) {
-  const scale = Math.min(1, size / Math.max(img.width, img.height));
-  const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+function tryDecode(img, size, mode, pad = false) {
+  // pad=true: add a white quiet-zone border and allow crisp (nearest-neighbour) up-scaling of tiny / tightly-cropped codes
+  const scale = Math.min(pad ? 4 : 1, size / Math.max(img.width, img.height));
+  const iw = Math.max(1, Math.round(img.width * scale)), ih = Math.max(1, Math.round(img.height * scale));
+  const m = pad ? Math.round(Math.max(iw, ih) * 0.08) + 8 : 0;
+  const w = iw + 2 * m, h = ih + 2 * m;
   const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, w, h);
+  ctx.imageSmoothingEnabled = scale < 1;
+  if (pad) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); }
+  ctx.drawImage(img, m, m, iw, ih);
   const data = ctx.getImageData(0, 0, w, h);
   if (mode !== "raw") {
     const px = data.data; let min = 255, max = 0; const gray = new Uint8Array(w * h);
@@ -31,7 +36,10 @@ export function decodeImage(file) {
       for (const size of [1024, 640, 1600]) for (const mode of ["raw", "gray", "threshold"]) {
         const r = tryDecode(img, size, mode); if (r?.data) return resolve(r.data);
       }
-      reject(new Error("No QR code found. Try a sharper, well-lit, cropped image."));
+      for (const size of [1024, 640]) for (const mode of ["raw", "gray", "threshold"]) {
+        const r = tryDecode(img, size, mode, true); if (r?.data) return resolve(r.data);
+      }
+      reject(new Error("Couldn't read a QR code from this image. It may be blurry, cut off, a sample/placeholder graphic (stock images are often non-working), or not a QR code. Try a clear, full-size photo or screenshot of the actual code."));
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Could not read that image.")); };
     img.src = url;
