@@ -92,3 +92,20 @@ def test_short_brand_names_need_whole_word_match(db):
 def test_unverified_flag_exposed(db):
     r = asyncio.run(scan_url("https://quiet-garden-blog.com/about", db))
     assert r["verdict"] == "Safe" and r["details"]["allowlisted"] is False and r["details"]["host"]
+
+
+def test_fake_government_domains(db):
+    bad = asyncio.run(scan_url("http://centralexcisegov.in/aboutus.php", db))
+    assert bad["verdict"] == "High Risk" and any(f["code"] == "gov_impersonation" for f in bad["flags"])
+    assert asyncio.run(scan_url("https://gov.in.refund-portal.xyz/login", db))["verdict"] != "Safe"
+    for ok in ["https://www.cbic.gov.in/", "https://incometax.gov.in/iec/foportal/", "https://www.nic.in/"]:
+        assert asyncio.run(scan_url(ok, db))["details"]["allowlisted"], ok
+    for fine in ["https://govind-sweets.in/about", "https://www.cleartax.in/s/gst-registration"]:
+        r = asyncio.run(scan_url(fine, db))
+        assert not any(f["code"] in ("gov_impersonation", "agency_name") for f in r["flags"]), fine
+
+
+def test_ml_learned_fake_gov_pattern():
+    assert mlmodels.url_probability("http://centralexcisegov.in/aboutus.php") > 0.8
+    assert mlmodels.url_probability("http://passport-gov.in/login.php") > 0.7          # unseen name, same pattern
+    assert mlmodels.url_probability("https://www.cbic.gov.in/about.php") < 0.3        # real gov site stays benign

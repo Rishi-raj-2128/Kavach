@@ -11,7 +11,7 @@ KEYWORDS = ["login", "signin", "verify", "secure", "account", "update", "kyc", "
 FEATURE_NAMES = [
     "url_length", "host_length", "path_length", "num_dots", "subdomain_depth", "has_ip_host", "is_https", "risky_tld",
     "is_shortener", "has_at_symbol", "num_hyphens_host", "num_digits_host", "num_special_path", "has_punycode",
-    "brand_misuse", "typosquat_dist", "num_params", "keyword_count", "digit_ratio", "has_port", "double_slash_path",
+    "brand_misuse", "gov_impersonation", "agency_hits", "typosquat_dist", "num_params", "keyword_count", "digit_ratio", "has_port", "double_slash_path",
 ]
 
 
@@ -92,6 +92,31 @@ def find_brand(host: str, path: str):
     return None
 
 
+GOV_RE = re.compile(r"gov(?:t|-?in)?(?![a-z])")   # gov, govt, gov-in, govin (but not govind / government-word)
+AGENCY = ["excise", "customs", "cbic", "cbec", "cbdt", "incometax", "parivahan", "passport", "ministry", "police", "cybercell",
+          "yojana", "sarkari", "pmkisan", "epfo", "treasury", "gst"]
+
+
+def is_official_gov(reg: str) -> bool:
+    return reg.endswith((".gov.in", ".nic.in", ".mil.in")) or reg in ("gov.in", "nic.in") or reg.endswith(".gov")
+
+
+def gov_impersonation(host: str) -> int:
+    """Government-style naming on a domain that is NOT .gov.in / .nic.in (e.g. centralexcisegov.in, gov.in.evil.com)."""
+    reg = registered_domain(host)
+    if is_ip(host) or is_official_gov(reg) or reg in ALLOWLIST:
+        return 0
+    return int(bool(GOV_RE.search(reg.split(".")[0])) or ".gov.in." in host + "." or ".nic.in." in host + ".")
+
+
+def agency_hits(host: str) -> int:
+    reg = registered_domain(host)
+    if is_ip(host) or is_official_gov(reg) or reg in ALLOWLIST:
+        return 0
+    toks = set(re.split(r"[^a-z0-9]+", host.lower()))
+    return sum(1 for w in AGENCY if (w in host.lower() if len(w) >= 5 else w in toks))
+
+
 def brand_misuse(host: str, path: str) -> int:
     return int(find_brand(host, path) is not None)
 
@@ -122,6 +147,8 @@ def url_features(raw: str) -> dict:
         "num_special_path": sum(path.count(c) for c in "%=&_~") + len(re.findall(r"[^\w/.\-]", path)),
         "has_punycode": int("xn--" in host),
         "brand_misuse": brand_misuse(host, path),
+        "gov_impersonation": gov_impersonation(host),
+        "agency_hits": agency_hits(host),
         "typosquat_dist": dist,
         "num_params": len(parse_qs(p.query)),
         "keyword_count": sum(k in full for k in KEYWORDS),

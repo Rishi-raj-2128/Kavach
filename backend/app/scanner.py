@@ -88,6 +88,13 @@ async def scan_url(raw: str, db: Session, deep: bool = True) -> dict:
         off = OFFICIAL.get(mb)
         flags.append(flag("brand_misuse", f"Mentions '{mb}' but isn't its official site", 30, f"This link names '{mb}', but the domain '{reg}' is not {mb}'s verified website" + (f" (the official site is {off})." if off else ".") + " Impersonation pages often hide a trusted name inside an unrelated domain.", "impersonation"))
         hl += span(raw, mb, "organisation name on an unrelated domain"); cats.append("impersonation")
+    if feats["gov_impersonation"]:
+        flags.append(flag("gov_impersonation", "Imitates an Indian government website", 40,
+                          f"Genuine government portals end in .gov.in or .nic.in. '{reg}' only borrows government wording inside an ordinary commercial address — a classic fraud pattern used for fake excise, tax, customs, passport and scheme sites.", "impersonation"))
+        hl += span(raw, reg.split(".")[0], "government-style name on a non-government domain"); cats.append("impersonation")
+    elif feats["agency_hits"]:
+        flags.append(flag("agency_name", "Government agency name on a non-government domain", 15,
+                          "The address contains the name of a government department but is not a .gov.in / .nic.in site.", "impersonation")); cats.append("impersonation")
     if feats["has_ip_host"]:
         flags.append(flag("ip_host", "Raw IP address as host", 25, "Legitimate services almost never use a bare IP address in links.", "phishing_url")); hl += span(raw, host, "IP host"); cats.append("phishing_url")
     tld = host.rsplit(".", 1)[-1]

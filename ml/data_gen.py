@@ -34,14 +34,25 @@ def homoglyph(b):
     return R.choice([b[:i] + b[i] + b[i:], b[:i] + b[i + 1:], b[:i] + R.choice(string.ascii_lowercase) + b[i + 1:]])
 
 
+AGENCY_W = ["centralexcise", "incometax", "customs", "gst", "passport", "parivahan", "pmkisan", "epfo", "cbic", "incometaxrefund", "indiapost", "scholarship"]
+GOV_REAL = ["cbic", "incometax", "passport", "uidai", "epfindia", "parivahan", "pmkisan", "india", "mha", "meity", "gst"]
+# URLs reported by users as fraud (added verbatim, repeated so the model weighs them)
+KNOWN_FRAUD = ["http://centralexcisegov.in/aboutus.php"]
+
+
 def benign_url():
     r = R.random()
     path = "/" + "/".join(R.choices(PATHW, k=R.randint(0, 3)))
+    if R.random() < .12: path = "/" + R.choice(["about", "contact", "services", "index"]) + ".php"
     if R.random() < .15: path += f"?id={R.randint(1, 9999)}&ref={R.choice(PATHW)}"
     if r < .45:
         d = R.choice(ALLOW); sub = R.choice(["www.", "", "accounts.", "mail.", "support.", "docs.", "m."])
         if R.random() < .15: path = R.choice(["/login", "/signin", "/account/security", "/verify-email", "/help/refund"])
         return f"https://{sub}{d}{path}"
+    if r < .52:
+        return f"https://{R.choice(['www.', ''])}{R.choice(GOV_REAL)}.{R.choice(['gov.in', 'gov.in', 'nic.in'])}{path}"
+    if r < .58:
+        return f"https://www.{R.choice(['cleartax', 'taxguru', 'bankbazaar', 'policybazaar', 'moneycontrol'])}.com/{R.choice(['gst', 'income-tax', 'passport-guide', 'customs-duty'])}{path}"
     if r < .93:
         d = "".join(R.choices(WORDS, k=R.randint(1, 2))) + R.choice(["", "-" + R.choice(WORDS)]) + "." + (R.choice(TLD_RISKY) if R.random() < .08 else R.choice(TLD_SAFE))
         sch = "https" if R.random() < .85 else "http"
@@ -54,7 +65,7 @@ def phishing_url():
     tld = R.choice(TLD_RISKY) if R.random() < .6 else R.choice(["com", "net", "in", "org"])
     sch = "http" if R.random() < .75 else "https"
     path = R.choice(["", "/login", "/verify", f"/{k1}", f"/{k1}.php", f"/{k1}/{rid(8)}", f"/?{k2}={rid(10)}", f"/{k1}-{k2}.html"])
-    t = R.randrange(8)
+    t = R.randrange(10)
     if t == 0: host = f"{b}-{k1}-{k2}.{tld}"
     elif t == 1: host = f"{homoglyph(b)}.{R.choice(['com', 'net', 'in', 'xyz', 'co'])}"
     elif t == 2: host = f"{homoglyph(b)}-{k1}.{tld}"
@@ -62,13 +73,18 @@ def phishing_url():
     elif t == 4: host = f"{k1}.{b}.{rid(5)}-{k2}.{tld}"
     elif t == 5: host = ".".join(str(R.randint(1, 254)) for _ in range(4)); path = path or f"/{b}/{k1}.php"
     elif t == 6: return f"{sch}://{b}.com@{rid(7)}-{k1}.{tld}{path}"
+    elif t == 8:
+        host = f"{R.choice(AGENCY_W)}{R.choice(['gov', '-gov', 'govt', '-gov-in'])}.{R.choice(['in', 'com', 'org', 'co.in', 'info'])}"
+        path = R.choice(["/aboutus.php", "/index.php", "/login.php", "/", "/refund.php", "/notice.html"])
+    elif t == 9: host = f"{R.choice(['incometax', 'cbic', 'passport', 'uidai'])}.gov.in.{rid(5)}-{k1}.{tld}"
     else: host = f"{k1}-{k2}-{rid(4)}.{tld}"; path = path or f"/claim?id={rid(12)}"
     return f"{sch}://{host}{path}"
 
 
 def url_dataset(n=4000):
-    X = [benign_url() for _ in range(n)] + [phishing_url() for _ in range(n)]
-    y = [0] * n + [1] * n
+    extra = KNOWN_FRAUD * 25
+    X = [benign_url() for _ in range(n)] + [phishing_url() for _ in range(n)] + extra
+    y = [0] * n + [1] * n + [1] * len(extra)
     return X, y
 
 
