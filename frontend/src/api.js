@@ -9,7 +9,7 @@ export async function api(path, { method = "GET", body } = {}) {
   try {
     res = await fetch(BASE + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
   } catch {
-    throw new Error("Cannot reach the ScamShield server. Is the backend running?");
+    throw new Error(`Cannot reach the ScamShield server at ${BASE}. Open ${BASE}/health in a new tab: if it fails, start the backend; if it works, check the backend terminal for an error.`);
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

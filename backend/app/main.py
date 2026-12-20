@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from fastapi.responses import JSONResponse
 from . import config
 from .db import Base, engine, SessionLocal
@@ -27,6 +28,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ScamShield API", version="1.0.0", lifespan=lifespan, dependencies=[Depends(general_limiter)])
+async def catch_errors(request: Request, call_next):
+    try:
+        return await call_next(request)
+    except Exception as exc:  # sits *inside* CORS, so the 500 still gets CORS headers
+        log.exception("Unhandled error on %s", request.url.path)
+        return JSONResponse({"detail": f"Server error ({type(exc).__name__}). Check the backend terminal for details."}, status_code=500)
+
+
+app.add_middleware(BaseHTTPMiddleware, dispatch=catch_errors)
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST"], allow_headers=["Authorization", "Content-Type"])
 
 
