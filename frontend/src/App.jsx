@@ -11,8 +11,8 @@ import Analytics from "./components/Analytics.jsx";
 import About from "./components/About.jsx";
 import AuthPage from "./components/AuthPage.jsx";
 
-const top = ({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm transition ${isActive ? "bg-indigo-100 text-indigo-700 font-semibold" : "text-slate-600 hover:bg-slate-100"}`;
-const bottom = ({ isActive }) => `flex-1 flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "text-indigo-700 font-semibold" : "text-slate-500"}`;
+const top = ({ isActive }) => `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm transition ${isActive ? "bg-gradient-to-r from-indigo-500 to-fuchsia-500 text-white font-semibold shadow" : "text-slate-600 hover:bg-slate-100"}`;
+const bottom = ({ isActive }) => `flex-1 flex flex-col items-center gap-0.5 py-2 text-[11px] ${isActive ? "text-fuchsia-600 font-semibold" : "text-slate-500"}`;
 
 export default function App() {
   const { user, ready, logout } = useAuth(); const { t, lang, setLang } = useT();

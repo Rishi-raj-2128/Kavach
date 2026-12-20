@@ -2,9 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 html { font-size: 16px; }
-body { @apply bg-gradient-to-b from-indigo-50/70 via-slate-50 to-slate-50 text-slate-800 antialiased min-h-screen; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; }
-.card { @apply bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6; }
-.btn { @apply min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md hover:brightness-110 active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed; }
+body { @apply text-slate-800 antialiased min-h-screen; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(48rem 26rem at 8% -8%, #c7d2fe 0%, transparent 62%), radial-gradient(44rem 26rem at 100% 2%, #fbcfe8 0%, transparent 58%), radial-gradient(46rem 26rem at 55% 112%, #a5f3fc 0%, transparent 62%), #f8fafc; background-attachment: fixed; }
+.card { @apply bg-white/90 backdrop-blur rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6; }
+.btn { @apply min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md hover:brightness-110 active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed; }
 .btn-ghost { @apply min-h-[40px] inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100; }
 .input { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400; }
 .fade-in { animation: fade .35s ease-out both; }
