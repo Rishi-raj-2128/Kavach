@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ShieldCheck, ShieldAlert, ShieldX, Flag, ChevronDown } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ShieldX, ShieldQuestion, Flag, ChevronDown } from "lucide-react";
 import { useT } from "../i18n.jsx";
 
 const STYLE = {
@@ -23,7 +23,9 @@ export function Highlighted({ text, highlights }) {
 }
 
 export default function ResultCard({ result, input, onReport }) {
-  const { t } = useT(); const s = STYLE[result.verdict]; const Icon = s.I; const d = result.details || {};
+  const { t } = useT(); const d = result.details || {};
+  const unverified = result.verdict === "Safe" && d.host && !d.allowlisted;   // clean link, but unknown domain: don't reassure
+  const s = unverified ? { head: "from-sky-500 to-blue-600", I: ShieldQuestion, ik: "i_NoSigns" } : STYLE[result.verdict]; const Icon = s.I;
   const [all, setAll] = useState(false); const shown = d.decoded_payload ?? input;
   const top3 = result.flags.slice(0, 3); const rest = result.flags.slice(3);
   const Flags = ({ list }) => <ul className="space-y-2">{list.map((f, i) => (
@@ -31,7 +33,7 @@ export default function ResultCard({ result, input, onReport }) {
   return (
     <div className="card !p-0 overflow-hidden">
       <div className={`bg-gradient-to-r ${s.head} text-white px-5 py-5 sm:px-6`} role="status">
-        <div className="flex items-center gap-3"><Icon size={40} strokeWidth={2.2} /><h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">{t(result.verdict)}</h2></div>
+        <div className="flex items-center gap-3"><Icon size={40} strokeWidth={2.2} /><h2 className="text-2xl sm:text-3xl font-extrabold leading-tight">{t(unverified ? "NoSigns" : result.verdict)}</h2></div>
         <p className="mt-2 text-white/95 text-sm sm:text-base">{t(s.ik)}</p>
       </div>
       <div className="p-5 sm:p-6 space-y-5">

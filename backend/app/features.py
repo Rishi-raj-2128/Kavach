@@ -2,7 +2,7 @@
 import ipaddress
 import re
 from urllib.parse import urlparse, parse_qs
-from .allowlist import BRANDS, registered_domain, ALLOWLIST
+from .allowlist import BRANDS, registered_domain, ALLOWLIST, OFFICIAL
 
 RISKY_TLDS = {"xyz", "top", "click", "loan", "work", "gq", "tk", "ml", "cf", "ga", "icu", "buzz", "rest", "monster", "cyou", "support", "zip", "mov", "live", "online", "site", "shop"}
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy", "ow.ly", "shorturl.at", "tiny.cc", "rebrand.ly", "s.id", "bit.do", "t.ly"}
@@ -74,15 +74,26 @@ def typosquat(host: str):
     return best, dist
 
 
-def brand_misuse(host: str, path: str) -> int:
-    """Brand name appears in subdomain/path but registered domain is not that brand's."""
+def find_brand(host: str, path: str):
+    """Brand/organisation named in the host or path of a link that is NOT that organisation's verified domain."""
     reg = registered_domain(host)
     if reg in ALLOWLIST or is_ip(host):
-        return 0
+        return None
     label = reg.split(".")[0]
     rest = host[: -len(reg)] if host.endswith(reg) else host
-    hay = (rest + " " + path).lower()
-    return int(any(b in hay or b in label for b in BRANDS if len(b) >= 3 and label != b))
+    hay = f"{rest} {label} {path}".lower()
+    tokens = set(re.split(r"[^a-z0-9]+", hay))
+    risky = reg.rsplit(".", 1)[-1] in RISKY_TLDS
+    for b in BRANDS:
+        if label == b and not risky:
+            continue
+        if b in tokens or (len(b) >= 6 and b in hay):
+            return b
+    return None
+
+
+def brand_misuse(host: str, path: str) -> int:
+    return int(find_brand(host, path) is not None)
 
 
 def url_features(raw: str) -> dict:

@@ -73,3 +73,22 @@ def test_extract_urls():
 def test_explanations_present_for_every_flag(db):
     r = asyncio.run(scan_url("http://secure-sbi-kyc.xyz/update?id=1", db))
     assert r["flags"] and all(f["explanation"] and f["title"] for f in r["flags"])
+
+
+def test_org_impersonation_in_path_is_flagged(db):
+    r = asyncio.run(scan_url("https://www.bholananda.org/national_institute_of_open_schooling_nios", db))
+    assert r["verdict"] != "Safe"
+    f = next(f for f in r["flags"] if f["code"] == "brand_misuse")
+    assert "nios.ac.in" in f["explanation"]
+    assert asyncio.run(scan_url("http://nios-ac.in", db))["verdict"] != "Safe"
+    assert asyncio.run(scan_url("https://www.nios.ac.in/admission", db))["details"]["allowlisted"]
+
+
+def test_short_brand_names_need_whole_word_match(db):
+    for u in ["https://www.thehindu.com/news/international/taxis-in-delhi", "https://greenleafbakery.in/menu/cakes"]:
+        assert not any(f["code"] == "brand_misuse" for f in asyncio.run(scan_url(u, db))["flags"]), u
+
+
+def test_unverified_flag_exposed(db):
+    r = asyncio.run(scan_url("https://quiet-garden-blog.com/about", db))
+    assert r["verdict"] == "Safe" and r["details"]["allowlisted"] is False and r["details"]["host"]

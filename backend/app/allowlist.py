@@ -7,7 +7,7 @@ paytm.com phonepe.com bhimupi.org npci.org.in gpay.app razorpay.com
 sbi.co.in onlinesbi.sbi sbicard.com hdfcbank.com icicibank.com axisbank.com kotak.com pnbindia.in bankofbaroda.in canarabank.com
 unionbankofindia.co.in yesbank.in indusind.com idfcfirstbank.com rbi.org.in
 irctc.co.in incometax.gov.in uidai.gov.in india.gov.in digilocker.gov.in epfindia.gov.in gst.gov.in nic.in gov.in
-indiapost.gov.in bsnl.co.in jio.com airtel.in vodafoneidea.com myvi.in
+indiapost.gov.in nios.ac.in ignou.ac.in licindia.in nsdl.com bsnl.co.in jio.com airtel.in vodafoneidea.com myvi.in
 dhl.com fedex.com ups.com bluedart.com delhivery.com
 chase.com bankofamerica.com wellsfargo.com citi.com hsbc.com
 dropbox.com zoom.us slack.com notion.so adobe.com cloudflare.com mozilla.org python.org npmjs.com anthropic.com openai.com
@@ -18,7 +18,18 @@ BRANDS = [
     "google", "microsoft", "apple", "amazon", "facebook", "instagram", "whatsapp", "paypal", "netflix", "flipkart",
     "paytm", "phonepe", "sbi", "hdfc", "icici", "axis", "kotak", "irctc", "incometax", "uidai", "aadhaar",
     "dhl", "fedex", "bluedart", "delhivery", "jio", "airtel", "linkedin", "github", "swiggy", "zomato", "razorpay",
+    "nios", "cbse", "ugc", "ignou", "upsc", "epfo", "nsdl", "npci", "lic",
 ]
+
+# Where a brand's genuine site lives (shown to the user in explanations)
+OFFICIAL = {
+    "google": "google.com", "microsoft": "microsoft.com", "apple": "apple.com", "amazon": "amazon.in", "paypal": "paypal.com",
+    "netflix": "netflix.com", "flipkart": "flipkart.com", "paytm": "paytm.com", "phonepe": "phonepe.com", "sbi": "sbi.co.in",
+    "hdfc": "hdfcbank.com", "icici": "icicibank.com", "axis": "axisbank.com", "kotak": "kotak.com", "irctc": "irctc.co.in",
+    "incometax": "incometax.gov.in", "uidai": "uidai.gov.in", "aadhaar": "uidai.gov.in", "dhl": "dhl.com", "fedex": "fedex.com",
+    "jio": "jio.com", "airtel": "airtel.in", "nios": "nios.ac.in", "cbse": "cbse.gov.in", "ugc": "ugc.gov.in", "ignou": "ignou.ac.in",
+    "upsc": "upsc.gov.in", "epfo": "epfindia.gov.in", "npci": "npci.org.in", "lic": "licindia.in", "nsdl": "nsdl.com",
+}
 
 SECOND_LEVEL = {"co", "com", "org", "net", "gov", "ac", "edu", "nic", "res"}
 

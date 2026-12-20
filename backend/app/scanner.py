@@ -4,8 +4,8 @@ import re
 from urllib.parse import urlparse, parse_qs, unquote
 from sqlalchemy.orm import Session
 from . import config, mlmodels, netcheck
-from .allowlist import is_allowlisted, registered_domain, BRANDS
-from .features import url_features, typosquat, parse, is_ip, SHORTENERS, RISKY_TLDS, KEYWORDS
+from .allowlist import is_allowlisted, registered_domain, BRANDS, OFFICIAL
+from .features import url_features, typosquat, find_brand, parse, is_ip, SHORTENERS, RISKY_TLDS, KEYWORDS
 from .models import ThreatBlacklist
 
 ADVICE = {
@@ -73,6 +73,7 @@ async def scan_url(raw: str, db: Session, deep: bool = True) -> dict:
     details["features"] = feats
     ml = mlmodels.url_probability(raw)
     details["ml_probability"] = None if ml is None else round(ml, 3)
+    details["allowlisted"] = False
 
     if is_allowlisted(host) and not feats["has_at_symbol"]:
         details["allowlisted"] = True
@@ -83,11 +84,10 @@ async def scan_url(raw: str, db: Session, deep: bool = True) -> dict:
         flags.append(flag("typosquat", f"Look-alike of '{brand}'", 35, f"The domain '{reg}' imitates the brand '{brand}' (edit distance {dist}, with look-alike characters normalised). Attackers register near-identical names to fool you.", "typosquatting"))
         hl += span(raw, reg.split(".")[0], "brand look-alike"); cats.append("typosquatting")
     elif feats["brand_misuse"]:
-        flags.append(flag("brand_misuse", "Brand name on an unrelated domain", 25, "A well-known brand name appears in this link, but the domain does not belong to that brand.", "phishing_url"))
-        for b in BRANDS:
-            if b in raw.lower() and b not in reg.split(".")[-1]:
-                hl += span(raw, b, "brand name"); break
-        cats.append("phishing_url")
+        mb = find_brand(host, p.path) or ""
+        off = OFFICIAL.get(mb)
+        flags.append(flag("brand_misuse", f"Mentions '{mb}' but isn't its official site", 30, f"This link names '{mb}', but the domain '{reg}' is not {mb}'s verified website" + (f" (the official site is {off})." if off else ".") + " Impersonation pages often hide a trusted name inside an unrelated domain.", "impersonation"))
+        hl += span(raw, mb, "organisation name on an unrelated domain"); cats.append("impersonation")
     if feats["has_ip_host"]:
         flags.append(flag("ip_host", "Raw IP address as host", 25, "Legitimate services almost never use a bare IP address in links.", "phishing_url")); hl += span(raw, host, "IP host"); cats.append("phishing_url")
     tld = host.rsplit(".", 1)[-1]
