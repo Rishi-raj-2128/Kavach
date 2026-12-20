@@ -21,9 +21,9 @@ export default function App() {
   if (!ready) return null;
   const items = [["/", ShieldCheck, t("scan_n"), true], ["/community", Users, t("comm")], ...(user ? [["/history", HistoryIcon, t("hist")]] : [["/login", LogIn, t("signin")]])];
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <header className="bg-white/80 backdrop-blur border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center gap-3">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 py-2.5 flex items-center gap-3">
           <Link to="/" className="flex items-center gap-2 font-extrabold text-lg mr-2"><span className="grid place-items-center w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 text-white"><ShieldCheck size={18} /></span>
             <span className="bg-gradient-to-r from-indigo-700 to-violet-600 bg-clip-text text-transparent">ScamShield</span></Link>
           <nav className="hidden md:flex gap-1 flex-1">{items.map(([to, I, l, end]) => <NavLink key={to} to={to} end={end} className={top}><I size={16} />{l}</NavLink>)}</nav>
@@ -34,7 +34,7 @@ export default function App() {
           {user && <button className="btn-ghost !px-2.5" onClick={logout} aria-label={t("out")}><LogOut size={15} /></button>}
         </div>
       </header>
-      <main className="max-w-3xl mx-auto px-4 py-6 pb-28 md:pb-10">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 pb-28 md:pb-10">
         <Routes>
           <Route path="/" element={<Scanner />} />
           <Route path="/community" element={<Community />} />

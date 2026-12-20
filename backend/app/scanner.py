@@ -15,6 +15,14 @@ ADVICE = {
 }
 
 
+async def _budget(coro, seconds, default=None):
+    """Run a network check under a hard deadline; on timeout/failure return `default` (scan continues without it)."""
+    try:
+        return await asyncio.wait_for(coro, seconds)
+    except (asyncio.TimeoutError, OSError):
+        return default
+
+
 def verdict_for(score: int) -> str:
     return "Safe" if score < 30 else "Suspicious" if score < 60 else "High Risk"
 
@@ -108,7 +116,7 @@ async def scan_url(raw: str, db: Session, deep: bool = True) -> dict:
         flags.append(flag("long_url", "Very long URL", 5, "Long URLs are used to hide the suspicious part from view.", "phishing_url"))
 
     if deep and not feats["has_ip_host"]:
-        age = await netcheck.domain_age_days(reg, db)
+        age = await _budget(netcheck.domain_age_days(reg, db), 3.0)
         details["domain_age_days"] = None if age is None else round(age)
         if age is None:
             details["domain_age_note"] = "Domain age unavailable (lookup timed out or unsupported TLD) — skipped."
@@ -117,7 +125,7 @@ async def scan_url(raw: str, db: Session, deep: bool = True) -> dict:
         elif age < 180:
             flags.append(flag("young_domain", f"Domain only {round(age)} days old", 12, "Young domains deserve extra caution.", "phishing_url"))
     if deep and config.ENABLE_NETWORK_CHECKS:
-        r = await netcheck.inspect_redirects(url)
+        r = await _budget(netcheck.inspect_redirects(url), 4.0, {"chain": [url], "blocked": False, "error": "timeout"})
         details["redirect_chain"] = r["chain"]
         if r["blocked"] and len(r["chain"]) > 1:
             flags.append(flag("internal_redirect", "Redirects to a private/internal address", 40, "A redirect hop points at a local/private network address (blocked by our SSRF guard).", "malicious_redirect")); cats.append("malicious_redirect")
